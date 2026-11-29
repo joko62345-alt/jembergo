@@ -87,6 +87,41 @@ class CustomerProfileUpdateTest extends TestCase
         }
     }
 
+    public function test_profile_rejects_phone_number_used_by_another_customer(): void
+    {
+        $customer = Customer::create([
+            'nama' => 'Customer Satu',
+            'email' => 'customer1@gmail.com',
+            'no_hp' => '081234567890',
+            'password' => bcrypt('secret123'),
+            'auth_provider' => 'manual',
+        ]);
+        Customer::create([
+            'nama' => 'Customer Dua',
+            'email' => 'customer2@gmail.com',
+            'no_hp' => '081234567891',
+            'password' => bcrypt('secret123'),
+            'auth_provider' => 'manual',
+        ]);
+
+        $response = $this->withSession([
+            'jg_user_id' => $customer->id_customer,
+            'jg_role' => 'CUSTOMER',
+        ])->from(route('customer.profile'))->put(route('customer.profile.update'), [
+            'nama' => 'Customer Satu',
+            'email' => 'customer1@gmail.com',
+            'no_hp' => '081234567891',
+        ]);
+
+        $response->assertRedirect(route('customer.profile'))
+            ->assertSessionHasErrors('no_hp');
+
+        $this->assertDatabaseHas('customer', [
+            'id_customer' => $customer->id_customer,
+            'no_hp' => '081234567890',
+        ]);
+    }
+
     public function test_profile_changes_are_shared_between_website_and_mobile_api(): void
     {
         $customer = Customer::create([

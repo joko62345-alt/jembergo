@@ -16,7 +16,7 @@
                 <a href="{{ route('about') }}">Tentang JemberGo</a>
                 <a href="{{ route('privacy-policy') }}">Kebijakan Privasi</a>
                 <a href="{{ route('terms-of-service') }}">Persyaratan Layanan</a>
-                <a href="{{ asset('downloads/jembergo.apk') }}" download="jembergo.apk">
+                <a href="{{ route('apk.download') }}">
                     <i class="bi bi-android2 me-1" aria-hidden="true"></i>Unduh Aplikasi Android
                 </a>
             </div>

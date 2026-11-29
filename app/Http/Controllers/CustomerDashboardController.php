@@ -51,12 +51,17 @@ class CustomerDashboardController extends Controller
         $data = $request->validate([
             'nama' => ['required', 'string', 'max:100', 'regex:/^[\p{L}\s]+$/u'],
             'email' => ['required', 'email', 'max:150', 'regex:/@gmail\.com$/i', 'unique:customer,email,'.$customer->id_customer.',id_customer'],
-            'no_hp' => ['nullable', 'regex:/^(?:[0-9]{10,12}|\+[0-9]{10,15})$/'],
+            'no_hp' => [
+                'nullable',
+                'regex:/^(?:[0-9]{10,12}|\+[0-9]{10,15})$/',
+                'unique:customer,no_hp,'.$customer->id_customer.',id_customer',
+            ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
             'nama.regex' => 'Nama hanya boleh berisi huruf dan spasi.',
             'email.regex' => 'Email harus menggunakan alamat @gmail.com.',
             'no_hp.regex' => 'Gunakan 10-12 digit lokal atau awali + untuk nomor internasional (maksimal 15 digit).',
+            'no_hp.unique' => 'Nomor telepon tersebut sudah digunakan oleh customer lain.',
         ]);
         if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);

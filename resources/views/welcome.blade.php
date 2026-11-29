@@ -383,7 +383,7 @@
                         <a href="{{ route('destinations.index') }}"
                             class="btn btn-jg-primary btn-lg">Mulai Eksplorasi <i
                                 class="bi bi-arrow-right"></i></a>
-                        <a href="{{ asset('downloads/jembergo.apk') }}" class="btn btn-outline-light btn-lg"
+                        <a href="{{ route('apk.download') }}" class="btn btn-outline-light btn-lg"
                             download="jembergo.apk"><i class="bi bi-android2 me-1"
                                 aria-hidden="true"></i>Unduh APK Android</a>
                     </div>

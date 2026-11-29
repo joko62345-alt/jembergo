@@ -25,6 +25,15 @@ Route::get('/assets/jembergo-hero-4.png', fn () => response()->file(resource_pat
 Route::get('/assets/jembergo-hero-5.png', fn () => response()->file(resource_path('images/hero6.png')))->name('assets.hero5');
 Route::get('/assets/jembergo-background.png', fn () => response()->file(resource_path('images/bg.png')))->name('assets.background');
 Route::get('/assets/jembergo-login.png', fn () => response()->file(resource_path('images/login.png')))->name('assets.login');
+Route::get('/unduh-apk', function () {
+    $apkPath = public_path('downloads/jembergo.apk');
+
+    abort_unless(is_file($apkPath) && is_readable($apkPath), 404);
+
+    return response()->download($apkPath, 'jembergo.apk', [
+        'Content-Type' => 'application/vnd.android.package-archive',
+    ]);
+})->name('apk.download');
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/tentang', [PublicController::class, 'about'])->name('about');
 Route::view('/kebijakan-privasi', 'public.privacy-policy')->name('privacy-policy');

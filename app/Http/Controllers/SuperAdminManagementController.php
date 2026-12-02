@@ -21,6 +21,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SuperAdminManagementController extends Controller
 {
+    /**
+     * Mengelola akun, artikel, fasilitas, galeri, dan ekspor laporan.
+     */
     public function index(): View
     {
         return view('superadmin.management', [

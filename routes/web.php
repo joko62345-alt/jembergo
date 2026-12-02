@@ -34,6 +34,8 @@ Route::get('/unduh-apk', function () {
         'Content-Type' => 'application/vnd.android.package-archive',
     ]);
 })->name('apk.download');
+
+// Halaman yang dapat dibuka tanpa akun: informasi wisata, destinasi, dan artikel.
 Route::get('/', [PublicController::class, 'home'])->name('home');
 Route::get('/tentang', [PublicController::class, 'about'])->name('about');
 Route::view('/kebijakan-privasi', 'public.privacy-policy')->name('privacy-policy');
@@ -48,6 +50,7 @@ Route::post('/payment/midtrans/notification', [PaymentWebhookController::class, 
 Route::post('/api/midtrans/notification', [PaymentWebhookController::class, 'handle'])->name('api.midtrans.notification');
 Route::get('/api/tickets/scan', [VerificationController::class, 'ticketData'])->name('api.tickets.scan');
 
+// Autentikasi pengunjung, customer, dan admin; pendaftaran customer memakai OTP email.
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store');
@@ -63,6 +66,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [PasswordController::class, 'reset'])->name('password.update');
 });
 
+// Dashboard bersama untuk admin destinasi dan superadmin.
 Route::middleware('role:SUPER_ADMIN,ADMIN_PARIWISATA')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 });
@@ -71,6 +75,7 @@ Route::middleware('role:SUPER_ADMIN,ADMIN_PARIWISATA,CUSTOMER')->group(function 
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
+// Pemesanan, pembayaran, tiket, profil, dan ulasan hanya untuk customer.
 Route::middleware('role:CUSTOMER')->prefix('customer')->name('customer.')->group(function () {
     Route::get('/pesanan', [CustomerDashboardController::class, 'orders'])->name('orders');
     Route::get('/tiket-saya', [CustomerDashboardController::class, 'activeTickets'])->name('tickets');
@@ -99,11 +104,13 @@ Route::middleware('role:CUSTOMER')->prefix('customer')->name('customer.')->group
     Route::post('/tiket/{id}/review', [ReviewController::class, 'store'])->whereNumber('id')->name('review.store');
 });
 
+// Rute lama yang tetap diarahkan ke halaman dashboard/profil customer.
 Route::middleware('role:CUSTOMER')->group(function () {
     Route::get('/customer/dashboard', [CustomerDashboardController::class, 'orders'])->name('customer.dashboard');
     Route::get('/customer/profil/edit', [CustomerDashboardController::class, 'profile'])->name('profile.edit');
 });
 
+// Operasional satu destinasi: loket, verifikasi tiket, kuota, dan laporan.
 Route::middleware('role:ADMIN_PARIWISATA')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/pengaturan', [AdminSettingsController::class, 'index'])->name('settings');
     Route::put('/pengaturan/password', [AdminSettingsController::class, 'updatePassword'])->name('settings.password');
@@ -124,6 +131,7 @@ Route::middleware('role:ADMIN_PARIWISATA')->prefix('admin')->name('admin.')->gro
     Route::put('/pengaturan-kuota', [DashboardController::class, 'updateQuota'])->name('quota.update');
 });
 
+// Pengelolaan seluruh destinasi, akun admin, artikel, dan laporan aplikasi.
 Route::middleware('role:SUPER_ADMIN')->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/destinasi', [SuperAdminController::class, 'destinations'])->name('destinations');
     Route::get('/destinasi/arsip', [SuperAdminController::class, 'archivedDestinations'])->name('destinations.archived');

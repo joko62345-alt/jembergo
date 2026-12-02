@@ -11,6 +11,9 @@ use Illuminate\View\View;
 
 class ReviewController extends Controller
 {
+    /**
+     * Customer hanya dapat mengulas tiket miliknya yang sudah digunakan.
+     */
     public function create(int $id): View
     {
         $ticket = $this->usedOwnedTicket($id);

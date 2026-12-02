@@ -16,6 +16,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminReportController extends Controller
 {
+    /**
+     * Laporan dibatasi pada destinasi milik admin yang sedang login.
+     */
     public function index(Request $request): View
     {
         $admin = $this->currentAdmin();

@@ -11,6 +11,9 @@ use Illuminate\View\View;
 
 class PublicController extends Controller
 {
+    /**
+     * Menyiapkan destinasi unggulan, titik peta, dan artikel terbaru untuk beranda.
+     */
     public function home(): View
     {
         $hasDestinationTable = Schema::hasTable('destinasi_wisata');
@@ -48,6 +51,9 @@ class PublicController extends Controller
         return view('public.about');
     }
 
+    /**
+     * Mencari destinasi aktif berdasarkan kata kunci dan kategori.
+     */
     public function destinations(Request $request): View
     {
         $query = trim((string) $request->query('q', ''));

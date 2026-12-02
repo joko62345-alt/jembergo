@@ -14,6 +14,9 @@ use Illuminate\View\View;
 
 class PasswordController extends Controller
 {
+    /**
+     * Reset password customer dilakukan dengan kode OTP yang berlaku terbatas.
+     */
     public function forgot(Request $request): View
     {
         $email = $request->session()->get('password_reset_email');

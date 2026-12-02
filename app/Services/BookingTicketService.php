@@ -11,6 +11,9 @@ use RuntimeException;
 
 class BookingTicketService
 {
+    /**
+     * Membuat satu QR grup terenkripsi setelah pembayaran lunas.
+     */
     public function issueForCounterSale(Pemesanan $booking): void
     {
         if ($booking->kanal_penjualan !== 'LOKET' || $booking->status_pemesanan !== 'PAID') {
@@ -50,6 +53,7 @@ class BookingTicketService
                 ]);
             }
 
+            // QR memuat kode booking dan rincian grup, bukan data yang bisa dibaca langsung.
             $payload = json_encode([
                 'booking_code' => $booking->kode_booking,
                 'destination' => $booking->destinasi->nama_wisata,

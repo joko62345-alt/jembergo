@@ -17,6 +17,9 @@ use Illuminate\View\View;
 
 class SuperAdminController extends Controller
 {
+    /**
+     * Mengelola data destinasi dan laporan seluruh aplikasi.
+     */
     public function destinations(): View
     {
         return view('superadmin.destinations', [

@@ -15,6 +15,9 @@ use Illuminate\View\View;
 
 class VerificationController extends Controller
 {
+    /**
+     * Memeriksa kode booking/QR dan mengubah tiket valid menjadi USED.
+     */
     public function index(): View
     {
         return view('admin.verification-page');

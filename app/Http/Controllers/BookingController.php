@@ -25,6 +25,9 @@ use Illuminate\View\View;
 
 class BookingController extends Controller
 {
+    /**
+     * Mengelola alur pemesanan customer web dan aplikasi mobile.
+     */
     public function create(Request $request, int $id): View
     {
         $customer = Customer::findOrFail(auth('sanctum')->id() ?? session('jg_user_id'));
@@ -135,6 +138,7 @@ class BookingController extends Controller
             }
         }
 
+        // Pesanan, rincian tiket per jenis, dan tagihan awal harus tersimpan bersama.
         $booking = app(DatabaseManager::class)->transaction(function () use ($data, $destination, $participants, $members, $total, $availableTypes, $existingBooking): Pemesanan {
             $bookingDetails = [
                 'id_customer' => auth('sanctum')->id() ?? session('jg_user_id'),
@@ -311,6 +315,7 @@ class BookingController extends Controller
                     ? redirect()->route('customer.qris', $id)
                     : redirect()->route('customer.checkout', $id);
             }
+            // Gunakan gateway yang dikonfigurasi; pembayaran yang sudah dibuat dipakai ulang.
             try {
                 $payment = app(PaymentGateway::class)->createPayment($booking, 'QRIS');
             } catch (\Throwable $exception) {
@@ -529,6 +534,7 @@ class BookingController extends Controller
             return redirect()->route('customer.manage', $id)->withInput()->with('change_error', 'Pilih tanggal baru atau tambahkan minimal satu tiket terlebih dahulu.');
         }
 
+        // Perubahan tanggal/anggota disimpan sebagai permintaan terpisah sampai tagihan lunas.
         $changeData = [
             'anggota_baru' => ['tanggal_kunjungan' => $data['tanggal_kunjungan'], 'anggota' => $members->all()],
             'nominal' => $members->sum('harga'),

@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
+/**
+ * Data destinasi beserta aturan kuota, jam operasional, dan relasi wisatanya.
+ */
 class DestinasiWisata extends Model
 {
     use HasFactory;
@@ -67,6 +70,9 @@ class DestinasiWisata extends Model
         return $this->hasMany(Review::class, 'id_destinasi');
     }
 
+    /**
+     * Jumlah tiket dari pesanan lunas pada tanggal kunjungan tertentu.
+     */
     public function bookedTicketsForDate(string $date): int
     {
         return (int) DetailPemesanan::query()
@@ -108,6 +114,9 @@ class DestinasiWisata extends Model
         return null;
     }
 
+    /**
+     * Memeriksa apakah waktu sekarang berada di dalam jam operasional destinasi.
+     */
     public function isOpenAt(Carbon $dateTime): bool
     {
         $openingTime = $this->openingTime();

@@ -19,6 +19,9 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
+    /**
+     * Menangani sesi login tiga peran serta verifikasi email customer.
+     */
     public function showLogin(Request $request): View
     {
         if ($request->query('redirect') && str_starts_with($request->query('redirect'), url('/customer/'))) {
@@ -43,6 +46,9 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Memeriksa akun superadmin, admin, dan customer pada tabel masing-masing.
+     */
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
@@ -343,6 +349,9 @@ class AuthController extends Controller
         return redirect()->to($request->session()->pull('customer_redirect', route('home')));
     }
 
+    /**
+     * Membuat akun customer setelah OTP email berhasil diverifikasi.
+     */
     public function register(Request $request): RedirectResponse
     {
         if (! Schema::hasTable('customer') || ! Schema::hasTable('sessions')) {

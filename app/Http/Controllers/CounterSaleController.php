@@ -20,6 +20,9 @@ use Illuminate\View\View;
 
 class CounterSaleController extends Controller
 {
+    /**
+     * Mengelola penjualan tiket langsung di loket destinasi.
+     */
     public function create(): View
     {
         $admin = AdminPariwisata::findOrFail(session('jg_user_id'));

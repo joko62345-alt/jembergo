@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Log;
 
 class PaymentWebhookController extends Controller
 {
+    /**
+     * Memvalidasi notifikasi Midtrans lalu memperbarui pembayaran dan tiket.
+     */
     public function handle(Request $request): JsonResponse
     {
         $data = $request->validate([
@@ -26,6 +29,7 @@ class PaymentWebhookController extends Controller
             'signature_key' => ['required', 'string'],
         ]);
 
+        // Pastikan callback asli, lalu cocokkan status/nominal langsung ke Midtrans.
         $expectedSignature = hash('sha512', $data['order_id'].$data['status_code'].$data['gross_amount'].config('services.midtrans.server_key'));
         if (! hash_equals($expectedSignature, $data['signature_key'])) {
             return response()->json(['message' => 'Invalid notification signature.'], 403);
@@ -60,6 +64,7 @@ class PaymentWebhookController extends Controller
             return response()->json(['message' => 'Transaction amount mismatch.'], 422);
         }
 
+        // Transaksi dan penguncian baris mencegah notifikasi berulang menerbitkan tiket dua kali.
         if ($change) {
             $processed = DB::transaction(function () use ($booking, $change, $payment, $status, $transactionStatus, $paymentType, $transactionId, $verified): bool {
                 $lockedBooking = Pemesanan::query()->whereKey($booking->id_pemesanan)->lockForUpdate()->firstOrFail();

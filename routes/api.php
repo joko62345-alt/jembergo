@@ -9,6 +9,7 @@ use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
+    // Data publik yang dipakai aplikasi mobile, tanpa token login.
     Route::get('/media/{path}', [ContentController::class, 'publicImage'])
         ->where('path', '.*')
         ->name('media.show');
@@ -17,6 +18,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::get('/artikel', [ContentController::class, 'articles'])->name('articles.index');
     Route::get('/artikel/{id}', [ContentController::class, 'article'])->whereNumber('id')->name('articles.show');
 
+    // Login, pendaftaran, verifikasi OTP, dan reset password untuk API mobile.
     Route::get('/auth/google/config', [AuthController::class, 'googleConfig'])->name('auth.google.config');
     Route::post('/auth/google', [AuthController::class, 'googleLogin'])->middleware('throttle:10,1')->name('auth.google');
     Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:20,1')->name('auth.register');
@@ -29,6 +31,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1')->name('auth.login');
 
     Route::middleware(['auth:sanctum', 'api.role:CUSTOMER'])->prefix('customer')->name('customer.')->group(function (): void {
+        // Endpoint customer memerlukan token Sanctum berperan CUSTOMER.
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::delete('/auth/token', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('/profil', [CustomerController::class, 'profile'])->name('profile.show');
@@ -51,6 +54,7 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
     });
 
     Route::middleware(['auth:sanctum', 'api.role:ADMIN_PARIWISATA'])->prefix('admin')->name('admin.')->group(function (): void {
+        // Endpoint operasional admin dibatasi ke destinasi yang ditugaskan.
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::delete('/auth/token', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('/dashboard', [TourismAdminController::class, 'dashboard'])->name('dashboard');

@@ -18,6 +18,9 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /**
+     * Menyiapkan ringkasan berbeda untuk admin destinasi dan superadmin.
+     */
     public function updateQuota(Request $request): RedirectResponse
     {
         $admin = AdminPariwisata::findOrFail(session('jg_user_id'));

@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+/**
+ * Tiket QR untuk satu booking; statusnya melacak pemakaian dan ulasan.
+ */
 class Tiket extends Model
 {
     use HasFactory;

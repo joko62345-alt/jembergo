@@ -12,6 +12,9 @@ use Illuminate\View\View;
 
 class CustomerDashboardController extends Controller
 {
+    /**
+     * Menampilkan pesanan, tiket, riwayat, dan profil milik customer yang login.
+     */
     public function orders(?string $filter = null): View
     {
         $filter ??= 'all';

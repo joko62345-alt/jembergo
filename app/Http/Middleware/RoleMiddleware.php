@@ -9,6 +9,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
 {
+    /**
+     * Melindungi halaman web berdasarkan peran dan status akun admin destinasi.
+     */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $role = $request->session()->get('jg_role');

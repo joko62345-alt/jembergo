@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
+/**
+ * Pesanan customer atau transaksi loket beserta tiket dan pembayarannya.
+ */
 class Pemesanan extends Model
 {
     use HasFactory;
@@ -39,6 +42,9 @@ class Pemesanan extends Model
         $this->attributes['nama_anggota'] = json_encode($this->normalizeNamaAnggota($value), JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
     }
 
+    /**
+     * Menyamakan format nama peserta agar konsisten dipakai web dan API.
+     */
     private function normalizeNamaAnggota(mixed $value): array
     {
         if ($value === null) {
@@ -136,6 +142,9 @@ class Pemesanan extends Model
         return $this->hasMany(PerubahanPemesanan::class, 'id_pemesanan');
     }
 
+    /**
+     * Menandai pesanan dan tagihan yang melewati batas pembayaran sebagai kedaluwarsa.
+     */
     public static function expirePendingPayments(?int $destinationId = null): void
     {
         $expiredBookings = static::query()
@@ -156,6 +165,9 @@ class Pemesanan extends Model
             ->update(['status_pembayaran' => 'EXPIRED', 'transaction_status' => 'expire']);
     }
 
+    /**
+     * Menutup tiket yang tanggal kunjungannya telah lewat.
+     */
     public static function expireTicketsPastVisitDate(?int $destinationId = null): void
     {
         Tiket::query()
@@ -178,6 +190,9 @@ class Pemesanan extends Model
         }
     }
 
+    /**
+     * Menutup tiket lewat tanggal/jam tutup dan memulihkan tiket lunas yang masih berlaku.
+     */
     public function expireTicketsIfPastVisitDate(): void
     {
         if (! $this->tanggal_kunjungan) {

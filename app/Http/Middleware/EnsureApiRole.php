@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureApiRole
 {
+    /**
+     * Memastikan token API aktif dan sesuai peran endpoint yang diminta.
+     */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user('sanctum');

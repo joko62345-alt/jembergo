@@ -49,9 +49,32 @@ class CustomerDashboardController extends Controller
 
     public function updateProfile(Request $request): RedirectResponse
     {
-        abort_unless(Schema::hasTable('customer') && session()->has('jg_user_id'), 401, 'Sesi customer tidak ditemukan. Silakan login kembali.');
-        $customer = Customer::where('id_customer', session('jg_user_id'))->firstOrFail();
-        $data = $request->validate([
+        $customer = $this->getAuthenticatedCustomer();
+        $data = $request->validate(
+            $this->profileValidationRules($customer),
+            $this->profileValidationMessages()
+        );
+
+        $customer->update($this->prepareProfileData($data));
+        $request->session()->put('jg_user_name', $customer->nama);
+
+        return back()->with('success', 'Profil berhasil diperbarui.');
+    }
+
+    private function getAuthenticatedCustomer(): Customer
+    {
+        abort_unless(
+            Schema::hasTable('customer') && session()->has('jg_user_id'),
+            401,
+            'Sesi customer tidak ditemukan. Silakan login kembali.'
+        );
+
+        return Customer::where('id_customer', session('jg_user_id'))->firstOrFail();
+    }
+
+    private function profileValidationRules(Customer $customer): array
+    {
+        return [
             'nama' => ['required', 'string', 'max:100', 'regex:/^[\p{L}\s]+$/u'],
             'email' => ['required', 'email', 'max:150', 'regex:/@gmail\.com$/i', 'unique:customer,email,'.$customer->id_customer.',id_customer'],
             'no_hp' => [
@@ -60,20 +83,27 @@ class CustomerDashboardController extends Controller
                 'unique:customer,no_hp,'.$customer->id_customer.',id_customer',
             ],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
-        ], [
+        ];
+    }
+
+    private function profileValidationMessages(): array
+    {
+        return [
             'nama.regex' => 'Nama hanya boleh berisi huruf dan spasi.',
             'email.regex' => 'Email harus menggunakan alamat @gmail.com.',
             'no_hp.regex' => 'Gunakan 10-12 digit lokal atau awali + untuk nomor internasional (maksimal 15 digit).',
             'no_hp.unique' => 'Nomor telepon tersebut sudah digunakan oleh customer lain.',
-        ]);
+        ];
+    }
+
+    private function prepareProfileData(array $data): array
+    {
         if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
             unset($data['password']);
         }
-        $customer->update($data);
-        $request->session()->put('jg_user_name', $customer->nama);
 
-        return back()->with('success', 'Profil berhasil diperbarui.');
+        return $data;
     }
 }
